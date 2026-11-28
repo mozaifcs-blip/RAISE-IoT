@@ -1,0 +1,3 @@
+policy,latency_us_per_check,checks_per_sec
+naive (name check),0.089,11189437
+sound (HMAC verify),3.944,253531

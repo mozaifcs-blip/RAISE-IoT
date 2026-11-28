@@ -1,0 +1,30 @@
+(* naive.pv -- the NAIVE gateway: penalises a claimed name with NO key check.
+   Expected ProVerif result: the property is FALSE (attacker breaks it). *)
+
+free c: channel.
+type key.
+fun mac(bitstring, bitstring, key): bitstring.   (* mac(id, nonce, key) *)
+
+free sensorId: bitstring.         (* the device name -- PUBLIC, attacker knows it *)
+free k: key [private].            (* the device's secret key *)
+
+event KeyHolderActed(bitstring, bitstring).      (* the real key-holder acted *)
+event Penalize(bitstring, bitstring).            (* the gateway penalised an identity *)
+
+(* Attribution soundness: a penalty implies the key-holder actually acted. *)
+query id: bitstring, n: bitstring;
+      event(Penalize(id, n)) ==> event(KeyHolderActed(id, n)).
+
+(* The honest device: holds k, acts under a fresh nonce, proves it with a MAC. *)
+let device =
+    new n: bitstring;
+    event KeyHolderActed(sensorId, n);
+    out(c, (sensorId, n, mac(sensorId, n, k))).
+
+(* The NAIVE gateway: trusts the claimed name, never checks the MAC. *)
+let gatewayNaive =
+    in(c, (claimed: bitstring, nonce: bitstring, m: bitstring));
+    event Penalize(claimed, nonce).
+
+process
+    ( !device ) | ( !gatewayNaive )

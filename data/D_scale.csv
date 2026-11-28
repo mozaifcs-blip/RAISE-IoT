@@ -1,0 +1,10 @@
+metric,detail,value
+latency_direct_mean_ms,,7.65
+latency_gateway_mean_ms,,8.64
+latency_overhead_ms,,0.99
+throughput_admissions_per_s,100_devices,300
+mean_latency_ms,100_devices,59.12
+throughput_admissions_per_s,250_devices,323
+mean_latency_ms,250_devices,57.05
+throughput_admissions_per_s,500_devices,338
+mean_latency_ms,500_devices,57.80

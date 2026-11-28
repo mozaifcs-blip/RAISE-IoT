@@ -1,0 +1,9 @@
+mode,rate_per_s,availability_mean_pct,ci95,n,true_attack_rate
+sound,1,100.0,0.0,3,0.9
+sound,2,100.0,0.0,3,1.9
+sound,5,100.0,0.0,3,4.6
+sound,10,100.0,0.0,3,9.1
+naive,1,35.4,5.4,6,0.9
+naive,2,16.7,6.8,6,1.9
+naive,5,14.6,5.4,6,4.5
+naive,10,0.0,0.0,6,9.1

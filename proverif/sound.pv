@@ -1,0 +1,30 @@
+(* sound.pv -- the RAISE gateway: penalises an identity ONLY after a valid MAC
+   proves key possession.  Expected ProVerif result: the property is TRUE. *)
+
+free c: channel.
+type key.
+fun mac(bitstring, bitstring, key): bitstring.   (* mac(id, nonce, key) *)
+
+free sensorId: bitstring.         (* the device name -- PUBLIC, attacker knows it *)
+free k: key [private].            (* the device's secret key *)
+
+event KeyHolderActed(bitstring, bitstring).
+event Penalize(bitstring, bitstring).
+
+query id: bitstring, n: bitstring;
+      event(Penalize(id, n)) ==> event(KeyHolderActed(id, n)).
+
+let device =
+    new n: bitstring;
+    event KeyHolderActed(sensorId, n);
+    out(c, (sensorId, n, mac(sensorId, n, k))).
+
+(* The SOUND gateway: penalise (claimed, nonce) only if the MAC verifies with
+   claimed's key -- i.e. only after proof of key possession. *)
+let gatewaySound =
+    in(c, (claimed: bitstring, nonce: bitstring, m: bitstring));
+    if m = mac(claimed, nonce, k) then
+        event Penalize(claimed, nonce).
+
+process
+    ( !device ) | ( !gatewaySound )

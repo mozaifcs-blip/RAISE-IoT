@@ -1,0 +1,40 @@
+# RAISE artifact v1.1: shared-address (NAT) experiment.
+# The attacker and the legitimate device run in ONE container, so they share a source address.
+# DEVICE_KEY is a throwaway test key used only by this testbed.
+x-common: &common
+  DEVICE_KEY: 5dec8e047184211620ccbe596e0867ce01221cf664b352a185a998f2d6311cbf
+  VICTIM_ID: sensor-01
+  MODE: ${MODE:-naive}
+  LABEL: ${LABEL:-naive}
+  L: "5"
+services:
+  broker:
+    build: ./broker
+    networks: [labnet]
+  gateway:
+    image: python:3.11-slim
+    depends_on: [broker]
+    environment:
+      <<: *common
+      BROKER_HOST: broker
+      BAN_SECONDS: "300"
+      QUIET: "1"
+    volumes: ["../..:/app"]
+    working_dir: /app/experiments/docker
+    command: python -u /app/gateway/raise_gateway_v1_1.py
+    networks: [labnet]
+  edge:
+    image: python:3.11-slim
+    depends_on: [gateway]
+    environment:
+      <<: *common
+      ROLE: both
+      STRATEGY: flood
+      ATTACK_RATE: "10"
+      DURATION: "60"
+    volumes: ["../..:/app"]
+    working_dir: /app/experiments/docker
+    command: python -u edge.py
+    networks: [labnet]
+networks:
+  labnet:

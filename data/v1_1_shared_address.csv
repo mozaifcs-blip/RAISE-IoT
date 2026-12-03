@@ -1,0 +1,6 @@
+mode,victim_availability_pct,victim_probes_up,victim_probes,attacker_attempts,attacker_attempts_reaching_broker,identity_penalties,silent_drops,throttle_events
+none,100.0,30,30,600,600,0,0,0
+naive,3.3,1,30,600,5,1,0,0
+ipban,3.3,1,30,600,5,0,0,0
+reputation,3.3,1,30,600,4,4,0,0
+raise,100.0,30,30,600,0,0,595,1
